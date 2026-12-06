@@ -97,7 +97,8 @@ docker exec musegadget musegadget send-user-msg --session-id pi-alerts "disk is 
 ```
 
 A new id starts a new side chat; reusing the same id keeps talking in
-that side chat. The id may only contain letters, digits and dashes.
+that side chat. The id must be a UUID — Muse rejects a plain name with
+`invalid session_id`.
 
 ## Gotchas
 
