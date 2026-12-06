@@ -1,0 +1,28 @@
+# musegadget — Muse Gadget Linux SDK as a push-message bridge
+#
+# One container running the `musegadget` service on the Pi, so
+# `musegadget send-user-msg` can push messages into Justin's Muse.
+# Push-only: no voice, no audio, no mic/speaker.
+#
+# network_mode: host + NET_ADMIN are for Bluetooth: the container runs its
+# own dbus-daemon + bluetoothd and manages the host's hci0 adapter, which
+# is only needed for the 10-minute pairing window. After pairing, the
+# service just holds a network tunnel to api.muse.ai.
+# If bluetoothd refuses to manage the adapter, escalate cap_add to
+# privileged as a fallback (and tell Dex — it should not need it).
+
+services:
+  musegadget:
+    build: .
+    image: musegadget:latest
+    container_name: musegadget
+    network_mode: host
+    cap_add:
+      - NET_ADMIN
+    volumes:
+      # Pairing store: identity.json, pairing.json, sdk_token. Survives
+      # restarts; NEVER commit this directory (see .gitignore).
+      - ./state:/var/lib/musegadget
+      # BlueZ bonding state, so a container restart doesn't lose it.
+      - ./bluetooth:/var/lib/bluetooth
+    restart: unless-stopped
