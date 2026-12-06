@@ -7,7 +7,7 @@ Dockerized [Meta Muse Gadget Linux SDK](https://github.com/facebookincubator/mus
 Push-only. No voice, no audio, no mic/speaker.
 
 Verified working Dec 6, 2026 on a Raspberry Pi 5 (ARM64, ~435 MB image),
-paired to Justin's Muse as `homelink-0728c4`.
+musegadget 0.1.0 on Debian bookworm-slim.
 
 ## How it works
 
