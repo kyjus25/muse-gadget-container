@@ -51,7 +51,11 @@ RUN useradd -m -s /bin/bash -u 1000 muse \
     && /opt/musegadget/venv/bin/musegadget --help >/dev/null
 
 COPY entrypoint.sh /usr/local/bin/entrypoint.sh
-RUN chmod +x /usr/local/bin/entrypoint.sh
+RUN chmod +x /usr/local/bin/entrypoint.sh \
+    # Passthrough helper: put `musegadget` on $PATH so the short form
+    # works — `docker exec musegadget musegadget send-user-msg "…"` —
+    # instead of the full /opt/musegadget/venv/bin/musegadget path.
+    && ln -s /opt/musegadget/venv/bin/musegadget /usr/local/bin/musegadget
 
 VOLUME ["/var/lib/musegadget", "/var/lib/bluetooth"]
 

@@ -54,7 +54,7 @@ set up` every 30 seconds. That is the expected pre-pairing state.
 2. Open the pairing window from the **running** container, so it reuses
    the bluetoothd that is already up:
    ```sh
-   docker exec musegadget /opt/musegadget/venv/bin/musegadget pair
+   docker exec musegadget musegadget pair
    ```
    It prints the device name and opens BLE setup for 10 minutes.
    Do not use `docker compose run --rm musegadget pair` — that starts a
@@ -79,13 +79,25 @@ or the phone is out of Bluetooth range of the Pi.
 ## Push a message
 
 ```sh
-docker exec musegadget /opt/musegadget/venv/bin/musegadget send-user-msg "Hello from the Pi"
-docker exec musegadget /opt/musegadget/venv/bin/musegadget send-user-msg --wait 30 "Ping me back?"
+docker exec musegadget musegadget send-user-msg "Hello from the Pi"
+docker exec musegadget musegadget send-user-msg --wait 30 "Ping me back?"
 ```
 
 `--wait N` holds the connection open for Muse's reply (up to 600s).
-Note the full binary path: `musegadget` is **not** on `$PATH` inside
-the container, so `docker exec musegadget musegadget …` fails.
+The short form works because the Dockerfile symlinks the binary into
+`/usr/local/bin` (it lives at
+`/opt/musegadget/venv/bin/musegadget`, which is not on `$PATH`).
+
+### Side chats
+
+`--session-id <id>` sends to a side chat instead of the main chat:
+
+```sh
+docker exec musegadget musegadget send-user-msg --session-id pi-alerts "disk is getting full"
+```
+
+A new id starts a new side chat; reusing the same id keeps talking in
+that side chat. The id may only contain letters, digits and dashes.
 
 ## Gotchas
 
